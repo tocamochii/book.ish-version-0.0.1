@@ -1,0 +1,6 @@
+{
+  "name": "3D Book Studio & Voice Engine",
+  "description": "Interactive 3D book reading interface with Wattpad layouts, auto speaker detection, character cards, and Gemini TTS voice synthesis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

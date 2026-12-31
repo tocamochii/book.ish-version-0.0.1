@@ -1,0 +1,237 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private writer profile and editor preferences owned strictly by a single authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the profile owner."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Writer pen name."
+        },
+        "authorBio": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Short author bio or writing focus note."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Account email address (owner-only PII)."
+        },
+        "accentColor": {
+          "type": "string",
+          "enum": ["forest", "terracotta", "plum", "slate", "amber", "darkpink"],
+          "description": "Active UI accent theme swatch ID."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"],
+          "description": "Preferred light or dark appearance."
+        },
+        "autoFadeWhileTyping": {
+          "type": "boolean",
+          "description": "Whether chrome fades while actively typing."
+        },
+        "manuscriptFontSize": {
+          "type": "string",
+          "enum": ["compact", "comfortable", "large"],
+          "description": "Editor manuscript text size."
+        },
+        "typewriterSound": {
+          "type": "boolean",
+          "description": "Whether mechanical keystroke sounds are enabled."
+        },
+        "typewriterScroll": {
+          "type": "boolean",
+          "description": "Whether the active line stays centered."
+        },
+        "dimInactiveParagraphs": {
+          "type": "boolean",
+          "description": "Whether unfocused paragraphs and scenes dim in focus mode."
+        },
+        "dailyWordGoal": {
+          "type": "number",
+          "description": "Preferred daily word target (0 to 50000)."
+        },
+        "showWordGoalCounter": {
+          "type": "boolean",
+          "description": "Whether the daily word goal counter appears in the editor footer."
+        },
+        "lineSpacing": {
+          "type": "string",
+          "enum": ["compact", "comfortable", "airy"],
+          "description": "Editor manuscript line spacing."
+        },
+        "fontFamily": {
+          "type": "string",
+          "enum": ["serif", "sans", "mono"],
+          "description": "Editor manuscript font family."
+        },
+        "spellcheck": {
+          "type": "boolean",
+          "description": "Whether browser spellcheck is enabled in the editor."
+        },
+        "smartQuotes": {
+          "type": "boolean",
+          "description": "Whether straight quotes, double hyphens, and ellipses auto-format."
+        },
+        "autosaveInterval": {
+          "type": "string",
+          "enum": ["5s", "30s", "manual"],
+          "description": "Cloud sync cadence after edits."
+        },
+        "typewriterVolume": {
+          "type": "number",
+          "description": "Keyboard sound volume from 0 to 1."
+        },
+        "typewriterMuteOnBlur": {
+          "type": "boolean",
+          "description": "Whether keyboard sound mutes when the tab loses focus."
+        },
+        "reducedMotion": {
+          "type": "boolean",
+          "description": "Whether UI animations and transitions are minimized."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile document was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile document was last synced."
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "authorBio",
+        "email",
+        "accentColor",
+        "theme",
+        "autoFadeWhileTyping",
+        "manuscriptFontSize",
+        "typewriterSound",
+        "typewriterScroll",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoryDocument": {
+      "title": "StoryDocument",
+      "description": "Private manuscript, chapters, scenes, notes, plot cards, character cards, and cover preset synced per user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the manuscript owner."
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique story identifier matching the document ID."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Story title."
+        },
+        "genre": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Primary story genre."
+        },
+        "coverPresetId": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Optional unified editorial cover preset ID."
+        },
+        "deletedAt": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Optional ISO timestamp when moved to Trash (null when active)."
+        },
+        "clientCreatedAt": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "ISO timestamp when the story was originally created."
+        },
+        "clientUpdatedAt": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "ISO timestamp of the latest manuscript edit."
+        },
+        "wordCount": {
+          "type": "number",
+          "description": "Total word count of the manuscript."
+        },
+        "estimatedListenMinutes": {
+          "type": "number",
+          "description": "Estimated listen time in minutes."
+        },
+        "viewsCount": {
+          "type": "number",
+          "description": "Story view counter."
+        },
+        "likesCount": {
+          "type": "number",
+          "description": "Story like counter."
+        },
+        "data": {
+          "type": "object",
+          "description": "Structured BookStudioData map (book_metadata, narrator_card, character_cards, script_segments, optional scenes, plotlines, plot_cards, story_notes, writing_goals, chapter_characters)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when first synced to cloud."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last synced to cloud."
+        }
+      },
+      "required": [
+        "ownerId",
+        "id",
+        "title",
+        "genre",
+        "deletedAt",
+        "clientCreatedAt",
+        "clientUpdatedAt",
+        "wordCount",
+        "estimatedListenMinutes",
+        "viewsCount",
+        "likesCount",
+        "data",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only private profile document and synced writer preferences."
+    },
+    "/users/{userId}/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/StoryDocument" },
+      "description": "Owner-only subcollection storing each manuscript, chapter, scratchpad, and cover choice as a separate native Firestore document."
+    }
+  }
+}

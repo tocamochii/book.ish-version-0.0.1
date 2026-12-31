@@ -1,0 +1,302 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidAccent(val) {
+      return val is string && val in ['forest', 'terracotta', 'plum', 'slate', 'amber', 'darkpink'];
+    }
+
+    function isValidTheme(val) {
+      return val is string && val in ['light', 'dark'];
+    }
+
+    function isValidFontSize(val) {
+      return val is string && val in ['compact', 'comfortable', 'large'];
+    }
+
+    function isValidLineSpacing(val) {
+      return val is string && val in ['compact', 'comfortable', 'airy'];
+    }
+
+    function isValidFontFamily(val) {
+      return val is string && val in ['serif', 'sans', 'mono'];
+    }
+
+    function isValidAutosaveInterval(val) {
+      return val is string && val in ['5s', '30s', 'manual'];
+    }
+
+    function isValidOptionalBool(data, key) {
+      return !(key in data) || data[key] is bool;
+    }
+
+    function isValidOptionalNumber(data, key, minVal, maxVal) {
+      return !(key in data) || (data[key] is number && data[key] >= minVal && data[key] <= maxVal);
+    }
+
+    function isValidOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidNullableString(data, key, maxLen) {
+      return key in data && (data[key] == null || (data[key] is string && data[key].size() <= maxLen));
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'displayName',
+          'authorBio',
+          'email',
+          'accentColor',
+          'theme',
+          'autoFadeWhileTyping',
+          'manuscriptFontSize',
+          'typewriterSound',
+          'typewriterScroll',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'displayName',
+          'authorBio',
+          'email',
+          'accentColor',
+          'theme',
+          'autoFadeWhileTyping',
+          'manuscriptFontSize',
+          'typewriterSound',
+          'typewriterScroll',
+          'dimInactiveParagraphs',
+          'dailyWordGoal',
+          'showWordGoalCounter',
+          'lineSpacing',
+          'fontFamily',
+          'spellcheck',
+          'smartQuotes',
+          'autosaveInterval',
+          'typewriterVolume',
+          'typewriterMuteOnBlur',
+          'reducedMotion',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.authorBio is string && data.authorBio.size() <= 500
+        && data.email is string && data.email.size() <= 254
+        && isValidAccent(data.accentColor)
+        && isValidTheme(data.theme)
+        && data.autoFadeWhileTyping is bool
+        && isValidFontSize(data.manuscriptFontSize)
+        && data.typewriterSound is bool
+        && data.typewriterScroll is bool
+        && isValidOptionalBool(data, 'dimInactiveParagraphs')
+        && isValidOptionalNumber(data, 'dailyWordGoal', 0, 50000)
+        && isValidOptionalBool(data, 'showWordGoalCounter')
+        && (!('lineSpacing' in data) || isValidLineSpacing(data.lineSpacing))
+        && (!('fontFamily' in data) || isValidFontFamily(data.fontFamily))
+        && isValidOptionalBool(data, 'spellcheck')
+        && isValidOptionalBool(data, 'smartQuotes')
+        && (!('autosaveInterval' in data) || isValidAutosaveInterval(data.autosaveInterval))
+        && isValidOptionalNumber(data, 'typewriterVolume', 0, 1)
+        && isValidOptionalBool(data, 'typewriterMuteOnBlur')
+        && isValidOptionalBool(data, 'reducedMotion')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBookData(bookData) {
+      return bookData is map
+        && bookData.keys().hasAll(['book_metadata', 'narrator_card', 'character_cards', 'script_segments'])
+        && bookData.keys().hasOnly([
+          'book_metadata',
+          'narrator_card',
+          'character_cards',
+          'script_segments',
+          'scenes',
+          'plotlines',
+          'plot_cards',
+          'story_notes',
+          'writing_goals',
+          'chapter_characters'
+        ])
+        && bookData.book_metadata is map
+        && bookData.narrator_card is map
+        && bookData.character_cards is list
+        && bookData.character_cards.size() <= 150
+        && (bookData.character_cards.size() == 0 || bookData.character_cards[0] is map)
+        && bookData.script_segments is list
+        && bookData.script_segments.size() <= 2000
+        && (bookData.script_segments.size() == 0 || bookData.script_segments[0] is map);
+    }
+
+    function isValidStory(data, userId, storyId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'id',
+          'title',
+          'genre',
+          'deletedAt',
+          'clientCreatedAt',
+          'clientUpdatedAt',
+          'wordCount',
+          'estimatedListenMinutes',
+          'viewsCount',
+          'likesCount',
+          'data',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'id',
+          'title',
+          'genre',
+          'coverPresetId',
+          'deletedAt',
+          'clientCreatedAt',
+          'clientUpdatedAt',
+          'wordCount',
+          'estimatedListenMinutes',
+          'viewsCount',
+          'likesCount',
+          'data',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && data.id is string && data.id == storyId && isValidId(data.id)
+        && data.title is string && data.title.size() <= 200
+        && data.genre is string && data.genre.size() <= 80
+        && isValidOptionalString(data, 'coverPresetId', 64)
+        && isValidNullableString(data, 'deletedAt', 64)
+        && data.clientCreatedAt is string && data.clientCreatedAt.size() <= 64
+        && data.clientUpdatedAt is string && data.clientUpdatedAt.size() <= 64
+        && data.wordCount is number && data.wordCount >= 0 && data.wordCount <= 5000000
+        && data.estimatedListenMinutes is number && data.estimatedListenMinutes >= 0 && data.estimatedListenMinutes <= 100000
+        && data.viewsCount is number && data.viewsCount >= 0
+        && data.likesCount is number && data.likesCount >= 0
+        && isValidBookData(data.data)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      // PII (email) is strictly isolated to the owning user
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'authorBio',
+          'email',
+          'accentColor',
+          'theme',
+          'autoFadeWhileTyping',
+          'manuscriptFontSize',
+          'typewriterSound',
+          'typewriterScroll',
+          'dimInactiveParagraphs',
+          'dailyWordGoal',
+          'showWordGoalCounter',
+          'lineSpacing',
+          'fontFamily',
+          'spellcheck',
+          'smartQuotes',
+          'autosaveInterval',
+          'typewriterVolume',
+          'typewriterMuteOnBlur',
+          'reducedMotion',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId);
+
+      match /stories/{storyId} {
+        allow get: if isValidId(userId) && isValidId(storyId) && isOwner(userId) && (resource == null || resource.data.ownerId == request.auth.uid);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(storyId)
+          && isValidStory(incoming(), userId, storyId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(storyId)
+          && isValidStory(incoming(), userId, storyId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title',
+            'genre',
+            'coverPresetId',
+            'deletedAt',
+            'clientUpdatedAt',
+            'wordCount',
+            'estimatedListenMinutes',
+            'viewsCount',
+            'likesCount',
+            'data',
+            'updatedAt'
+          ]);
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(storyId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+      }
+    }
+  }
+}
